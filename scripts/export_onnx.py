@@ -125,7 +125,7 @@ def main() -> None:
     (out / "tokenizer.json").unlink(missing_ok=True)
     shutil.copyfile(tokenizer_path(base), out / "tokenizer.json")
     from temis.naming import NAME, assign
-    semver = assign(a.name, base, fine_tune=bool(meta.get("init")))
+    semver = assign(a.name, fine_tune=bool(meta.get("init")))
     (out / "config.json").write_text(json.dumps({"version": a.name, "name": NAME, "semver": semver, "base": base,
                                                  "max_len": meta["max_len"], "long_max_len": inference_long_max_len(meta),
                                                  "temperatures": meta["temperatures"],

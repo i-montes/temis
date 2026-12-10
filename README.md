@@ -55,14 +55,20 @@ forgotten. It also picks tags and links between notes in a personal writing arch
 
 ## Versions
 
-Temis uses `MAJOR.MINOR.PATCH`: **major** goes up when the base model changes (mmBERT-small = 0,
-mmBERT-base = 1, MrBERT-es = 2), **minor** with every training run from the base model, and **patch** with every
-short fine-tune of a previous version. `runs/registry.json` maps each run (`v1108-2307`) to its
-version (Temis 2.0.0).
+Temis uses `MAJOR.MINOR.PATCH`: **minor** goes up with every training run from the base model and
+**patch** with every short fine-tune of a previous version. **Major** stays at 0 until a release is
+called stable. `runs/registry.json` maps each run (`v1120-entidades-olvido`) to its version
+(Temis 0.2.0).
+
+The numbering started again at **0.2.0** on 2026-12-09, with the first model published on Hugging
+Face: [imontes/temis](https://huggingface.co/imontes/temis). The runs before it keep their run id;
+the numbers they had (0.1.0 to 2.4.2, where the major was the base model: mmBERT-small = 0,
+mmBERT-base = 1, MrBERT-es = 2) are the **old numbering**, and this README still uses them to tell
+the history. Temis 0.2.0 is 2.4.2 in the old numbering.
 
 ## Results
 
-| Version | Base | typed-decisions test (acc / KL / Brier) | Clio (op / mem / del / tool) | ONNX int8 |
+| Version (old numbering, except the last) | Base | typed-decisions test (acc / KL / Brier) | Clio (op / mem / del / tool) | ONNX int8 |
 |---|---|---|---|---|
 | reference: embeddinggemma-2-ft-typed-decision | EmbeddingGemma 2 (272M) | 0.761 / 0.119 / 0.065 | — | — |
 | Temis 0.1.0 · v0 | mmBERT-small | 0.664 / 0.172 / — | 30 / 50 / 50 / 29 % | 142 MB |
@@ -79,7 +85,7 @@ version (Temis 2.0.0).
 | Temis 2.2.0 · v1111-mrbert-td2 | MrBERT-es + extra typed-decisions training data | 0.780 / — / — | 87 / 88 / 86 / 83 % (mean 0.86) | 161 MB |
 | Temis 2.4.0 · v1112-mrbert-cortos | td2's recipe + 1,375 short cases, from scratch | 0.772 / — / — | 97 / 88 / 79 / 94 % (mean 0.89) | 161 MB |
 | **Temis 2.4.1 · v1119-cortos-review-c (active)** | 2.4.0 fine-tuned one epoch + 4,000 `needs_review` cases | **0.770 / — / —** | **97 / 88 / 79 / 90 %** (mean 0.88) | **161 MB** |
-| Temis 2.4.2 · v1120-entidades-olvido (candidate, not deployed) | 2.4.1 fine-tuned on every target + newsroom entity sets + 2,000 forget cases | 0.764 / — / — | 100 / 81 / 93 / 94 % (mean 0.92) | 161 MB |
+| Temis 0.2.0 · v1120-entidades-olvido (2.4.2 in the old numbering; on Hugging Face, not deployed) | 2.4.1 fine-tuned on every target + newsroom entity sets + 2,000 forget cases | 0.764 / — / — | 100 / 81 / 93 / 94 % (mean 0.92) | 161 MB |
 | Jev (API, reference) | — | 0.727 / 1.442 / 0.148 | 93 / 100 / 100 / 88 % | — |
 
 - The typed-decisions test split was never used for training. Clio's benchmark
@@ -96,7 +102,8 @@ version (Temis 2.0.0).
   the same x86 CPU: held-out short set 0.962 → 0.965 (tools 0.970 → 0.972), `patrones` 0.939 → 0.938,
   typed-decisions 0.766 → 0.770, hard-like 0.548 → 0.545, Clio's benchmark 0.891 → 0.881 (fp32:
   0.927 → 0.932).
-- **2.4.2 (candidate, not deployed) is one model for Clio and for the newsroom.** Two steps from
+- **0.2.0 (2.4.2 in the old numbering; on Hugging Face, not deployed) is one model for Clio and for
+  the newsroom.** Two steps from
   2.4.1. First, two epochs on every Temis target plus the newsroom entity sets (`ent_*` questions
   over La Silla Vacía notes, labelled by Jev; their data and scripts live on the branch
   `data/entidades-periodista`). That step lost `pide_olvidar` (10 of Clio's 14 forget cases right,
@@ -271,6 +278,13 @@ another version: `deploy/deploy.sh`. Details in [deploy/README.md](deploy/README
 from temis.runtime import Decider          # only needs onnxruntime, tokenizers and numpy
 d = Decider("runs/<version>/onnx")
 answers = d.decide(state, questions)       # {qid: Answer}
+```
+
+To get the model without training it, download Temis 0.2.0 from Hugging Face and point `Decider` at
+that folder:
+
+```sh
+hf download imontes/temis --local-dir models/temis-0.2
 ```
 
 ## How it learns

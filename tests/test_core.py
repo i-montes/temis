@@ -179,15 +179,19 @@ def test_weak_families_get_queue_priority(tmp_path):
 def test_temis_versions(tmp_path, monkeypatch):
     import temis.naming as N
     monkeypatch.setattr(N, "REGISTRY", tmp_path / "registry.json")
-    base = "jhu-clsp/mmBERT-base"
-    assert N.version_of("v1108-1157") == "1.0.6"                       # backfilled
-    assert N.assign("a", base, fine_tune=True) == "1.0.7"               # short fine-tune -> patch
-    assert N.assign("b", base, fine_tune=False) == "1.1.0"              # fresh run -> minor
-    assert N.assign("c", base, fine_tune=True) == "1.1.1"
-    assert N.assign("b", base, fine_tune=False) == "1.1.0"              # idempotent
-    assert N.assign("m", "BSC-LT/MrBERT-es", fine_tune=False) == "2.0.0"  # MrBERT-es -> major 2
-    assert N.assign("d", "some/new-base", fine_tune=False) == "3.0.0"   # unknown base -> next major
-    assert N.display("c") == "Temis 1.1.1" and N.model_id("c") == "temis-1.1.1"
+    assert N.version_of("v1108-1157") is None                  # before the restart: known by its run id
+    assert N.display("v1108-1157") == "v1108-1157"
+    assert N.assign("a", fine_tune=True) == "0.1.0"            # nothing to fine-tune from yet -> minor
+    assert N.assign("b", fine_tune=True) == "0.1.1"            # short fine-tune -> patch
+    assert N.assign("c", fine_tune=False) == "0.2.0"           # fresh run -> minor
+    assert N.assign("d", fine_tune=True) == "0.2.1"
+    assert N.assign("c", fine_tune=False) == "0.2.0"           # idempotent
+    assert N.display("d") == "Temis 0.2.1" and N.model_id("d") == "temis-0.2.1"
+
+
+def test_registry_restarts_at_0_2():
+    import json
+    assert json.loads(open("runs/registry.json").read()) == {"v1120-entidades-olvido": "0.2.0"}
 
 
 def test_memory_op_rebalance():
